@@ -5,15 +5,15 @@ The frontend of StuyActivities is written in JavaScript, and hosted on Netlify. 
 The best way to dive into the way StuyActivities works is by looking at the file structure. Here is a breakdown of *some of* the files:
 
 * `package.json` - this defines the dependencies, prettier parameters, and other various things. You usually won't need to touch this unless a dependency breaks.
-* `src` - the folder with all the code
+* `src/` - the folder with all the code
   * `index.js` - the entryway into the program, just sources `App.js`
   * `App.js` - the *real* entryway. This file introduces all of the *providers* that are used across the site, and then sources the pages directory. For more info on providers and context, look at the [React documentation](https://reactjs.org/docs/context.html).
-  * `pages` - this folder contains all of the main pages.
+  * `pages/` - this folder contains all of the main pages.
     * `index.js` - this is the main file in the pages. It uses **react-router-dom** to do all of the routing on the front end. It also includes a few dialogs.
-    * `org`, `admin` - these are pages with sub-pages in them, so they are folders with their own `index.js`, which also uses react-router-dom to do routing. `org` also has a sub-page `admin` for the admin panel of the organization page.
-  * `comps` - this folder contains components that aren't entire pages but that are used on pages. It is a good idea to put components here if a page file is too long or if a certain component is used across multiple pages.
-    * `auth` - components in this folder are used for authentication (!)
-    * `context` - components in this folder are called in `App.js`
+    * `org/`, `admin/` - these are pages with sub-pages in them, so they are folders with their own `index.js`, which also uses react-router-dom to do routing. `org/` also has a sub-sub-page `admin/` for the admin panel of the organization page.
+  * `comps/` - this folder contains components that aren't entire pages but that are used on pages. It is a good idea to put components here if a page file is too long or if a certain component is used across multiple pages.
+    * `auth/` - components in this folder are used for authentication (!)
+    * `context/` - components in this folder are called in `App.js`
       * `ApolloProvider.js` - includes information on how to connect to GraphQL
       * `UserProvider.js` - includes information on how to sign in and sign out
     * There are more folders under here, each corresponding to a specific use.
