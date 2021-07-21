@@ -20,6 +20,55 @@ The best way to dive into the way StuyActivities works is by looking at the file
 
 # Common Tasks
 
+## Theming and Layout
+
+Make sure you read up on the [React Material UI](https://material-ui.com/) documentation. If you go to the menu on the left, it gives you a list of components, each with a page on how to use it. That being said, here is how most stuff goes:
+
+### Grid
+
+The `Grid` is the basic component used for layout. Here are a few important things to know about `Grid`:
+
+* There are two types of `Grid` components: `<Grid container>` is for the container, and `<Grid item>` is for each item.
+* `Grid` is built on top of [`Flexbox`](https://css-tricks.com/snippets/css/a-guide-to-flexbox/). If you need to do advanced layout, it is a good idea to be familiar with flexbox, as a lot of `Grid` options are the same as those in `Flexbox`.
+* `Grid` items have the properties `xs`, `sm`, `md`, `lg`, and `xl`. These denote how much space a `Grid` item takes up when the container is split into 12 equal segments. Each property defines how much space it takes up on a specific range of widths. So, for example, if the container is really narrow, the item's width would be controlled by `xs` or `sm` rather than `lg` or `xl`. Using these properties helps StuyActivities stay mobile-friendly.
+
+### Custom CSS
+
+Usually, you can do everything you need to do with MUI components and their properties, but sometimes that is not the case. In these situations, it provides a handy tool called `makeStyles`. Here is an example of it in action:
+
+```js
+import { makeStyles } from "@material-ui/core";
+//...
+const useStyles = makeStyles(theme => ({
+  margin: {
+    margin: theme.spacing(1),
+    boxSizing: "border-box"
+  },
+  //...
+  backButton: {
+    [theme.breakpoints.up("lg")]: {
+      position: "absolute",
+      marginLeft: theme.spacing(10),
+      marginTop: theme.spacing(3)
+    },
+    [theme.breakpoints.down("lg")]: {
+      marginTop: theme.spacing(3)
+    }
+  }
+}));
+
+// In the React component...
+const classes = useStyles();
+// Example styled component:
+return (
+  <div className={classes.margin}>
+    //...
+  </div>
+);
+```
+
+To learn more about this, check out the [documentation](https://material-ui.com/styles/basics/).
+
 ## Doing GraphQL Requests
 
 ### Basic Query
