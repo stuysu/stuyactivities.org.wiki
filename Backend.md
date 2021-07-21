@@ -39,6 +39,14 @@ The backend of StuyActivities is written in JavaScript. The main technologies/li
 
 ## Editing the Database
 
+If you want to edit the live database directly, go to [adminer.stuysu.org](https://adminer.stuysu.org) and use the credentials located in the `stuyactivities-credentials` repository or in the environment variables of the `mysql` app on [CapRover](https://captain.stuysu.org). If you don't see the `stuyactivities-credentials` repo, you might not have access to it. For adminer, use the url `captain.stuysu.org` or `srv-captain--mysql-db`, the database `stuyactivities`, and the user `stuyactivities`.
+
+If you want to edit your local database, and you're using SQLite, run the command `sqlite3 app.db` (the `app.db` folder is located in `src/`). Then, run any SQL commands you'd like. To make it easier to see, you can change the display format by using `.mode` (e.g. `.mode table`). You can also run commands like `.schema` to get the schema of a table.
+
 ## Creating and Editing Tables (Migrations)
 
+Use the CLI to create a model, then edit the model to add dataloaders and stuff (!).
+
 ## Creating Resolvers
+
+Talk about which functions are provided and stuff (!).
