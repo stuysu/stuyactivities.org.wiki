@@ -12,10 +12,116 @@ The best way to dive into the way StuyActivities works is by looking at the file
     * `index.js` - this is the main file in the pages. It uses **react-router-dom** to do all of the routing on the front end. It also includes a few dialogs.
     * `org`, `admin` - these are pages with sub-pages in them, so they are folders with their own `index.js`, which also uses react-router-dom to do routing. `org` also has a sub-page `admin` for the admin panel of the organization page.
   * `comps` - this folder contains components that aren't entire pages but that are used on pages. It is a good idea to put components here if a page file is too long or if a certain component is used across multiple pages.
-    * `auth` - components in this folder are used for authentication
+    * `auth` - components in this folder are used for authentication (!)
     * `context` - components in this folder are called in `App.js`
       * `ApolloProvider.js` - includes information on how to connect to GraphQL
       * `UserProvider.js` - includes information on how to sign in and sign out
     * There are more folders under here, each corresponding to a specific use.
 
 # Common Tasks
+
+## Doing GraphQL Requests
+
+### Basic Query
+
+NOTE: try to avoid performing redundant requests. If you see the same information going into a bunch of pages, consider doing one big request and then creating a React context to pass that information to sub-pages. An example can be seen in `src/pages/org/index.js`.
+
+Doing GraphQL requests is very common, so here's a basic example on how to do a query:
+
+```js
+import { gql, useQuery } from "@apollo/client";
+
+const QUERY = gql`
+query Organization($url: String!) {
+  organization(url: $url) {
+    id
+    active
+    name
+    url
+    charter {
+      mission
+      meetingSchedule
+    }
+  }
+}
+`;
+
+//... in your component function
+const {data, loading, refetch} = useQuery(QUERY, {variables: {url: "stuysu"}});
+if (loading) {
+  return "Loading...";
+}
+//... use data in your response
+```
+
+This includes [GraphQL syntax](https://graphql.org/learn/queries/). Feel free to go to [https://api.stuyactivities.org/graphql](https://api.stuyactivities.org/graphql) to try it out. You can click on `DOCS` on the right to see all of the queries that can be done, and the variables that they take.
+
+### Mutations
+
+Mutations are different from queries in that they request that something be changed in the database. Usually, they return the thing that has been changed, or true/false. Here is an example mutation, taken from `src/pages/org/admin/meetings.js`:
+
+```js
+import { gql, useMutation } from "@apollo/client";
+//...
+const CREATE_MUTATION = gql`
+	mutation CreateMeeting(
+		$orgUrl: String
+		$title: String!
+		$description: String!
+		$start: DateTime!
+		$end: DateTime!
+		$notifyFaculty: Boolean
+		$privacy: String!
+	) {
+		createMeeting(
+			orgUrl: $orgUrl
+			title: $title
+			description: $description
+			start: $start
+			end: $end
+			notifyFaculty: $notifyFaculty
+			privacy: $privacy
+		) {
+			id
+			title
+			description
+			start
+			end
+			privacy
+		}
+	}
+`;
+//...
+const [createMutation, { loading }] = useMutation(CREATE_MUTATION, {
+  onCompleted() {
+    //...
+  },
+  onError(error) {
+    console.log({ error });
+    //...
+  },
+  update(cache) {
+    // org is the object that is queried in index.js and that contains all of the organization info. It is passed to the meetings.js file with a context.
+    cache.reset().then(() => org.refetch());
+  }
+});
+```
+
+There are a few things that are different here, apart from the GraphQL.
+
+The first, and perhaps most important, is the change from `const { data, loading, refetch } = useQuery...` to `const [createMutation, { loading }] = useMutation...`. The change here is that rather than performing this request instantly, the `useMutation` function returns *another function*, `createMutation`, that is then used later in the code (when a button is pressed). The same can be done with `useQuery`. The usage of this function looks like this:
+
+```js
+//...
+createMutation({
+  variables: {
+    orgUrl: match.params.orgUrl,
+    title,
+    description: description || "",
+    //... more variables
+  }
+});
+//...
+```
+
+The second is that there are now functions in the second argument of `useMutation`. The important one to look at here is `update`, which is run after the request completes. This update function resets the information displayed on the page by refetching the info from the server. Most update functions will look like this. It is possible to update the cache by inserting new information into it, rather than resetting (in fact, the actual create mutation in `src/pages/org/admin/meetings.js` does this), but the process is complicated and not really worth it, so most times it isn't done.
