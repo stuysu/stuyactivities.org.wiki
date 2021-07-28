@@ -81,6 +81,113 @@ Once you've done that, it will tell you that it's created a new file. Edit that 
 
 Once you're done with all of the changes, run `npm migrate` to commit the migrations to the database. The backend will automatically migrate when the master branch is updated, so you don't have to worry about that.
 
-## Creating Resolvers
+## Creating Queries and Mutations (Resolvers)
 
-Talk about which functions are provided and stuff (!).
+Adding resolvers is a very common multi-step task.
+
+### Editing the Schema
+
+The first thing you want to do is add your query/mutation to the schema. The schema is located in `src/graphql/schema`. The most important files here are `Query.js` and `Mutation.js`, which is where your query or mutation is going to go. If you are adding a new GraphQL type, add a file defining that type into this folder as well. You can look at the GraphQL documentation and at other examples in the folder for more info. *If you add a new type, make sure to put it in `src/graphql/schema/index.js`*.
+
+### Creating a Resolver: Context
+
+Once you've added to the schema, you need to add a resolver. Your resolver will go in either `src/graphql/resolvers/Query` or `src/graphql/resolvers/Mutation`, depending on the type of resolver.
+
+Your resolver will be a function that gets exported. The function [can have 4](https://graphql.org/learn/execution/) parameters but most (or all) of our resolvers only use 3.
+* The first parameter is the object being requested. If you're writing a resolver for a query or mutation, you won't need to use this.
+* The second parameter is the arguments to the query/mutation.
+* The third parameter is the context, which includes a lot of things that are used in fulfilling the request:
+	* `models` is the database models that you can make requests out of
+	* `authenticationRequired` is a function that throws an error if the user is not signed in. For all requests that need the user to be signed in, use this function. The error is returned to the caller.
+	* `adminRoleRequired` is a function that takes an admin role and throws an error if the user isn't signed in or if they do not have that admin role.
+	* `orgAdminRequired` is a function that takes an organization ID and throws an error if the user isn't an admin of the organization with that ID.
+	* `isOrgAdmin` is a function that takes an organization ID and returns a boolean for whether or not the user is the admin of the organization with that ID.
+	* `signedIn` is a boolean that represents whether or not the person is signed in
+	* `user` is the user object of the user making the request.
+	* `setCookie` is a function that sets a cookie (ports through express' `res.cookie`)
+	* `ipAddress` is the IP address of the request.
+
+This is a lot of stuff, so in the resolvers we use **deconstruction** to get what we want. Here is an example from `src/graphql/resolvers/Mutation/alterCharter.js`, where deconstruction is used to grab only what we need from the 3rd argument and later from the 2nd:
+
+```js
+export default async (
+	parent,
+	args,
+	{
+		models: {
+			memberships,
+			organizations,
+			charterEdits,
+			charterApprovalMessages,
+			Sequelize: { Op }
+		},
+		authenticationRequired,
+		user,
+		orgAdminRequired
+	}
+) => {
+	let { charter, orgId, force } = args;
+
+	authenticationRequired();
+	//...
+}
+```
+
+### Creating a Resolver: Dealing with the Database
+
+The bulk of what a resolver does boils down to this:
+* It grabs what it need from the args and the context
+* It validates the input
+* It manipulates the database and does other things (sending emails, changing google calendar stuff) that it needs to, assuming it hasn't thrown an error because of invalid input
+* It returns the result
+
+If you're editing a query, it can be as simple as grabbing the object you need like in `resolvers/Query/charterById.js`:
+
+```js
+export default (root, { id }, { models }) => models.charters.idLoader.load(id);
+```
+
+However, that gets more complicated for mutations, where changes have to be made to the database and more complex validation has to be done. For more info, see [this page](https://sequelize.org/master/manual/model-querying-basics.html) on performing queries. You may need to perform select queries to get related info (or for more thorough validation).
+
+Here's an example insert query to get you started, from `src/graphql/resolvers/Mutation/updateQuestion.js`:
+
+```js
+return await updateQuestions.create({
+	updateId: update.id,
+	userId: user.id,
+	question,
+	private: false
+});
+```
+
+This is returned because mutations usually return the object they create/mutate, or a boolean for when they remove/don't create objects.
+
+*Once you're done writing your resolver, make sure you add it to `src/graphql/resolvers/<Query or Mutation>/index.js`*.
+
+### Making a New (Complex) Type
+
+Let's say that a user makes the following query:
+
+```gql
+query {
+	meetingById(id: 1) {
+		title
+		description
+		start
+		end
+		organization {
+			name
+			url
+			charter {
+				picture
+			}
+		}
+	}
+}
+```
+
+This query is complex. Not everything is handled by one resolver, but not everything is done automatically either. Sometimes, some object properties require additional resolvers to get their info. In this case, a new folder is created in `src/graphql/resolvers/` with the name being the name of the type. In this case, `meetingById(id: String!)` returns a `Meeting` type---the type is described in `src/graphql/schema/Meeting.js` and the associated resolvers are in `src/graphql/resolvers/Meeting/`. In this case, that folder includes resolvers for the `description`, `organization`, and `rooms` properties. *It also includes an `index.js` file that exports an object containing all 3 resolvers. Don't forget to include this one*.
+
+The other thing to point out about these resolvers is that they use the first parameter of the function (as mentioned before), because when they are called the first parameter is set to the object whose property they were called to get. For example, following the query above, the `organization` part calls `src/graphql/resolvers/Meeting/organization.js`, and the first parameter of that call is the `Meeting` that was grabbed. Then, the `charter` part calls `src/graphql/resolvers/Organiation/charter`, and the first parameter of that call is the `Organization` that was grabbed.
+
+If you create a new folder for a new type, *make sure to add it into the `src/graphql/resolvers/index.js`*.
