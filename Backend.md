@@ -45,7 +45,41 @@ If you want to edit your local database, and you're using SQLite, run the comman
 
 ## Creating and Editing Tables (Migrations)
 
-Use the CLI to create a model, then edit the model to add dataloaders and stuff (!).
+In order to create and edit tables, you need to use [sequelize-cli](https://github.com/sequelize/cli) to create **migrations** (it should be installed after you run `npm i`). Each migration is a change to the database. The first command you need to run is a command that generates the model or migration.
+
+**NOTE**: When you use sequelize-cli, make sure you do so in the base directory of the API, and not in any sub-directory.
+
+### Table Creation
+
+To generate a model, use the command `npx sequelize-cli model:generate` with the appropriate options. Just running `npx sequelize-cli model:generate` will list the options, and the types required on the right. As the command will tell you, the only required options are `name` and `attributes`. Here is an example command with these options:
+
+```sh
+npx sequelize-cli model:generate --name rooms --attributes name:string,floor:integer,approvalRequired:boolean
+```
+
+You don't need to include an `id`, `createdAt`, or `updatedAt`, as sequelize automatically includes those.
+
+Once that command has been sucecssfully run, you can make any changes you need to the database model by editing the file in `src/database/models/<table name>.js`. This includes any **associations** that you want to include. For example, the `updates` model includes the following lines dictating its associations:
+
+```js
+updates.belongsTo(models.organizations);
+updates.belongsTo(models.users, { foreignKey: 'submittingUserId' });
+updates.hasMany(models.updateApprovalMessage);
+```
+
+You should also add any data loaders in the model. Data loaders are efficient ways of finding certain rows in a table. There are a few generic data loaders in the `src/database/dataloaders` folder that you might want to include.
+* The `findOneLoader` is for finding one entry whose attribute matches the given attribute. For example, the line `static orgIdLoader = findOneLoader(joinInstructions, 'organizationId');` creates an orgIdLoader such that calling `joinInstructions.orgIdLoader(orgId)` returns one joinInstruction with the `organizationId` attribute equal to `orgId`.
+* The `findManyLoader` does the same thing but for multiple items. For example, the line `static userIdLoader = findManyLoader(updates, 'submittingUserId');` creates a userIdLoader such that calling `updates.userIdLoader(userId)` returns an array of updates for which the `submittingUserId` attribute is equal to `userId`.
+
+### Editing Tables
+
+Tables are edited through migrations. To generate a migration, run `npx sequelize migration:generate` with the name attribute. Again, make sure to run the command in the base directory of the API, so it puts the file in the right location.
+
+Once you've done that, it will tell you that it's created a new file. Edit that file with the changes you want to make. [This page](https://sequelize.org/master/manual/migrations.html) has more information on what things you can do.
+
+### Committing Changes
+
+Once you're done with all of the changes, run `npm migrate` to commit the migrations to the database. The backend will automatically migrate when the master branch is updated, so you don't have to worry about that.
 
 ## Creating Resolvers
 
