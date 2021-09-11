@@ -37,10 +37,11 @@ On the left, select `Apps`. These are the apps that we have installed. Here's a 
 * `api-stuyactivities` is the backend
 * `applications` is [applications.stuysu.org](https://applications.stuysu.org)
 * `docs` is (!) looks like a bookstack instance, don't know if we ever used it, `docs-mariadb` is the database for `docs`
-* `image-proxy` is a proxy that downloads images from cloudinary and saves them temporarily to reduce bandwidth usage for cloudinary. It is deployed from the image-cdn.stuyactivities.org repo
+* `minio` is our own self-hosted [min.io](https://min.io/) server. It operates like a self-hosted AWS S3 object storage.
+* `image-proxy` is a proxy that downloads images from cloudinary and saves them to the stuyactivities minio bucket to reduce bandwidth usage for cloudinary. It is deployed from the image-cdn.stuyactivities.org repo
 * `junior` is an nginx reverse proxy pointing to the junior caucus website (this can also be done through cloudflare and CNAME, in case we want to change it to use that)
 * `mail` is a poste.io server that handles the mail for StuyActivities
-* `mongo` is a mongodb database, I'm not sure if we're using it for anything at the moment
+* `mongo` is a mongodb database, it's used for the valentines site as well as the applications.stuysu.org site
 * `mysql-db` is the database for stuyactivities and other applications (such as `applications`)
 * `phpmyadmin` is similar to `adminer`.
 * `sophomore` is the sophomore caucus website (currently sophomore.stuysu.org)
