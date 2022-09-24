@@ -32,7 +32,7 @@ The `Grid` is the basic component used for layout. Here are a few important thin
 * `Grid` is built on top of [`Flexbox`](https://css-tricks.com/snippets/css/a-guide-to-flexbox/). If you need to do advanced layout, it is a good idea to be familiar with flexbox, as a lot of `Grid` options are the same as those in `Flexbox`.
 * `Grid` items have the properties `xs`, `sm`, `md`, `lg`, and `xl`. These denote how much space a `Grid` item takes up when the container is split into 12 equal segments. Each property defines how much space it takes up on a specific range of widths. So, for example, if the container is really narrow, the item's width would be controlled by `xs` or `sm` rather than `lg` or `xl`. Using these properties helps StuyActivities stay mobile-friendly.
 
-### Custom CSS
+### Custom CSS (DEPRECATED, replaced as of #601 with [`@mui/system`](https://mui.com/system/getting-started/usage/), using the `sx` prop)
 
 Usually, you can do everything you need to do with MUI components and their properties, but sometimes that is not the case. In these situations, it provides a handy tool called `makeStyles`. Here is an example of it in action:
 
