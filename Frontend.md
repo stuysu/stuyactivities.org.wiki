@@ -174,13 +174,3 @@ createMutation({
 ```
 
 The second is that there are now functions in the second argument of `useMutation`. The important one to look at here is `update`, which is run after the request completes. This update function resets the information displayed on the page by refetching the info from the server. Most update functions will look like this. It is possible to update the cache by inserting new information into it, rather than resetting (in fact, the actual create mutation in `src/pages/org/admin/meetings.js` does this), but the process is complicated and not really worth it, so most times it isn't done.
-
-## Testing
-To test local changes to the StuyActivities frontend while linked to the main [api.stuyactivities.org](https://api.stuyactivities.org) backend, you will need to copy the `auth-jwt` token from [stuyactivities.org](https://stuyactivities.org), because localhost is not an allowed origin on the api.stuyactivities.org Google OAuth.
-
-1. Sign into [stuyactivities.org](https://stuyactivities.org).
-2. After signing in, open DevTools and head to Storage > Local Storage > https://stuyactivities.org.
-![image](https://github.com/stuysu/stuyactivities.org/assets/45245358/4b0c1976-2a0e-46cf-93db-7475f6f107e2)
-3. Select and copy the auth-jwt.
-4. Open your development copy of StuyActivities. Open DevTools, and create a new entry in the Local Storage. Paste the auth-jwt there. Make sure there are no stray quotes, and that you rename the Local Storage entry to `auth-jwt`.
-5. Refresh the page. You should be logged in now.
