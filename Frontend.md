@@ -22,7 +22,7 @@ The best way to dive into the way StuyActivities works is by looking at the file
 
 ## Theming and Layout
 
-Make sure you read up on the [React Material UI](https://material-ui.com/) documentation. If you go to the menu on the left, it gives you a list of components, each with a page on how to use it. That being said, here is how most stuff goes:
+Make sure you read up on the [React MUI - Material UI](https://mui.com/material-ui/getting-started/overview/) documentation. If you go to the menu on the left, it gives you a list of components, each with a page on how to use it, and a more technical Component API section. That being said, here is how most stuff goes:
 
 ### Grid
 
@@ -32,9 +32,9 @@ The `Grid` is the basic component used for layout. Here are a few important thin
 * `Grid` is built on top of [`Flexbox`](https://css-tricks.com/snippets/css/a-guide-to-flexbox/). If you need to do advanced layout, it is a good idea to be familiar with flexbox, as a lot of `Grid` options are the same as those in `Flexbox`.
 * `Grid` items have the properties `xs`, `sm`, `md`, `lg`, and `xl`. These denote how much space a `Grid` item takes up when the container is split into 12 equal segments. Each property defines how much space it takes up on a specific range of widths. So, for example, if the container is really narrow, the item's width would be controlled by `xs` or `sm` rather than `lg` or `xl`. Using these properties helps StuyActivities stay mobile-friendly.
 
-### Custom CSS (DEPRECATED, replaced as of #601 with [`@mui/system`](https://mui.com/system/getting-started/usage/), using the `sx` prop)
+### Custom CSS
 
-Usually, you can do everything you need to do with MUI components and their properties, but sometimes that is not the case. In these situations, it provides a handy tool called `makeStyles`. Here is an example of it in action:
+Usually, you can do everything you need to do with MUI components and their properties, but sometimes that is not the case. In these situations, it provides a handy API called `sx`. Here is a DEFUNCT example of the OLD SYSTEM in action (replaced as of #601 with [`@mui/system`](https://mui.com/system/getting-started/usage/), code example coming soon:tm:):
 
 ```js
 import { makeStyles } from "@material-ui/core";
@@ -67,7 +67,7 @@ return (
 );
 ```
 
-To learn more about this, check out the [documentation](https://material-ui.com/styles/basics/).
+To learn more about this, check out the [documentation](https://mui.com/system/getting-started/the-sx-prop/).
 
 ## Doing GraphQL Requests
 
